@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { WheelSlice } from './config/lotteryConfig';
 import { FireworksBackground } from './components/FireworksBackground';
+import { MusicToggle } from './components/MusicToggle';
 import { FunnyLanding } from './components/FunnyLanding';
 import { GrandPrizeStage } from './components/GrandPrizeStage';
 import { ErrorModal } from './components/ErrorModal';
@@ -43,6 +44,9 @@ export default function App() {
     <div className="festive-shell">
       {/* Live animated Western New Year fireworks sky */}
       <FireworksBackground />
+
+      {/* Floating New Year's Eve background music toggle */}
+      <MusicToggle />
 
       {/* Subtle floating sparkles / fireworks accents */}
       <span className="floating-sparkle sparkle-1" aria-hidden="true">

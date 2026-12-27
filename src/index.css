@@ -710,6 +710,47 @@ button {
   flex-shrink: 0;
 }
 
+/* Floating New Year's Eve Music Toggle */
+.music-toggle-btn {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  backdrop-filter: blur(12px);
+  transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.music-toggle-btn.playing {
+  background: rgba(250, 204, 21, 0.22);
+  color: #fef08a;
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 6px 20px rgba(250, 204, 21, 0.22);
+}
+
+.music-toggle-btn.paused {
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(244, 114, 182, 0.6);
+  box-shadow: 0 6px 20px rgba(244, 114, 182, 0.25);
+  animation: musicInvite 2s ease-in-out infinite;
+}
+
+.music-toggle-btn:hover {
+  transform: scale(1.05);
+}
+
+@keyframes musicInvite {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(244, 114, 182, 0); }
+}
+
 /* Mobile tweaks */
 @media (max-width: 640px) {
   .festive-shell {
