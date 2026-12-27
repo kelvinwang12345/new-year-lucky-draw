@@ -1,0 +1,2 @@
+# 將女朋友嘅搞笑相片放入呢個資料夾（例如 photo1.jpg ~ photo6.jpg）
+# 然後喺 src/config/lotteryConfig.ts 入面更新 imageUrl 即可！

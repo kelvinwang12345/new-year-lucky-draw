@@ -1,0 +1,210 @@
+import { useState } from 'react';
+import confetti from 'canvas-confetti';
+import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { QUIZ_QUESTIONS } from '../config/lotteryConfig';
+
+interface QuizStageProps {
+  onComplete: (wrongCount: number) => void;
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+export function QuizStage({ onComplete }: QuizStageProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const currentQuestion = QUIZ_QUESTIONS[currentIndex];
+  const total = QUIZ_QUESTIONS.length;
+  const isAnswered = selectedIndex !== null;
+  const isCorrect = selectedIndex === currentQuestion?.correctIndex;
+
+  const handleSelectOption = (optionIndex: number) => {
+    if (isAnswered) return;
+    setSelectedIndex(optionIndex);
+
+    if (optionIndex === currentQuestion.correctIndex) {
+      confetti({
+        particleCount: 35,
+        spread: 55,
+        origin: { y: 0.65 },
+      });
+    } else {
+      setWrongCount((prev) => prev + 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentIndex + 1 < total) {
+      setCurrentIndex((prev) => prev + 1);
+      setSelectedIndex(null);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  if (finished) {
+    const perfect = wrongCount === 0;
+    return (
+      <div className="stage-card">
+        <div style={{ fontSize: '3.6rem', lineHeight: 1 }}>
+          {perfect ? '🏆' : '😈'}
+        </div>
+        <h2
+          style={{
+            fontSize: '1.65rem',
+            fontWeight: 900,
+            color: perfect ? '#15803D' : '#991B1B',
+            textAlign: 'center',
+          }}
+        >
+          {perfect
+            ? '全對通關！！神級女朋友！'
+            : `哎呀～答錯咗 ${wrongCount} 題！`}
+        </h2>
+        <p
+          style={{
+            textAlign: 'center',
+            color: '#4B5563',
+            lineHeight: 1.65,
+            maxWidth: 460,
+          }}
+        >
+          {perfect
+            ? '一題都冇錯！系統驗證極速通過，成功免除所有懲罰，立即進入真正嘅新年大獎抽獎！'
+            : '根據規定，只要有一題答錯，就要先抽一張「小懲罰兌換券」～放心，懲罰只抽一次，抽完即刻可以去抽新年大獎！'}
+        </p>
+
+        <button
+          type="button"
+          className={`primary-btn ${perfect ? '' : 'penalty-btn'}`}
+          onClick={() => onComplete(wrongCount)}
+        >
+          <span>{perfect ? '🎰' : '🎟️'}</span>
+          <span>
+            {perfect ? '直接去抽新年大獎！' : '認命去抽小懲罰兌換券（只抽一次）'}
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  const progressPercent = ((currentIndex + (isAnswered ? 1 : 0)) / total) * 100;
+
+  return (
+    <div className="stage-card">
+      <div
+        style={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontSize: '0.9rem',
+          fontWeight: 800,
+          color: '#991B1B',
+        }}
+      >
+        <span>🧠 小問答比賽</span>
+        <span>
+          第 {currentIndex + 1} / {total} 題
+          {wrongCount > 0 ? `（已錯 ${wrongCount} 題）` : ''}
+        </span>
+      </div>
+
+      <div className="quiz-progress-track">
+        <div
+          className="quiz-progress-fill"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      <h2
+        style={{
+          fontSize: '1.28rem',
+          fontWeight: 900,
+          color: '#2B1D1D',
+          textAlign: 'center',
+          lineHeight: 1.5,
+          margin: '6px 0',
+        }}
+      >
+        {currentQuestion.question}
+      </h2>
+
+      <div
+        style={{
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}
+      >
+        {currentQuestion.options.map((option, idx) => {
+          let stateClass = '';
+          if (isAnswered) {
+            if (idx === currentQuestion.correctIndex) {
+              stateClass = 'correct';
+            } else if (idx === selectedIndex) {
+              stateClass = 'wrong';
+            }
+          }
+
+          return (
+            <button
+              key={option}
+              type="button"
+              disabled={isAnswered}
+              className={`quiz-option-btn ${stateClass}`}
+              onClick={() => handleSelectOption(idx)}
+            >
+              <span className="quiz-option-letter">{LETTERS[idx] ?? idx + 1}</span>
+              <span style={{ flex: 1 }}>{option}</span>
+              {isAnswered && idx === currentQuestion.correctIndex && (
+                <CheckCircle2 size={22} color="#16A34A" />
+              )}
+              {isAnswered &&
+                idx === selectedIndex &&
+                idx !== currentQuestion.correctIndex && (
+                  <XCircle size={22} color="#DC2626" />
+                )}
+            </button>
+          );
+        })}
+      </div>
+
+      {isAnswered && (
+        <div
+          style={{
+            width: '100%',
+            padding: '14px 16px',
+            borderRadius: 16,
+            background: isCorrect ? '#F0FDF4' : '#FEF2F2',
+            border: `1.5px solid ${isCorrect ? '#86EFAC' : '#FECACA'}`,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
+            textAlign: 'center',
+          }}
+        >
+          <p
+            style={{
+              fontWeight: 800,
+              color: isCorrect ? '#166534' : '#991B1B',
+              fontSize: '0.98rem',
+            }}
+          >
+            {isCorrect
+              ? currentQuestion.rightFeedback
+              : currentQuestion.wrongFeedback}
+          </p>
+          <button type="button" className="primary-btn" onClick={handleNext}>
+            <span>{currentIndex + 1 < total ? '下一題' : '睇下問答結果'}</span>
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
