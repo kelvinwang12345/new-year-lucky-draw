@@ -181,8 +181,7 @@ export const GRAND_PRIZE_SLICES: WheelSlice[] = [
     visualWeight: 40,
     color: '#8B5CF6',
     textColor: '#FFFFFF',
-    canWin: true,
-    badge: '限定滋味獎',
+    canWin: false, // 後台鎖死：永遠唔會抽中！
     description: '恭喜抽中冬季限定 Meltykiss 巧克力！入口即溶，同你一樣咁甜～',
   },
   {
