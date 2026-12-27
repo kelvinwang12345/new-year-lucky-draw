@@ -39,23 +39,23 @@ export interface WheelSlice {
 export const QUIZ_TIME_LIMIT_SECONDS = 15;
 
 /**
- * 1. 首頁搞笑相片清單（全部 14 張，進入網頁時會隨機排版顯示，無 Caption）
+ * 1. 首頁搞笑相片清單（全部 14 張 WebP 輕量加速版，共約 308KB，原圖保留喺 public/photos/）
  */
 export const FUNNY_PHOTOS: FunnyPhoto[] = [
-  { id: 'img-0068', imageUrl: '/photos/IMG_0068.jpeg' },
-  { id: 'img-0266', imageUrl: '/photos/IMG_0266.jpeg' },
-  { id: 'img-0414', imageUrl: '/photos/IMG_0414.jpeg' },
-  { id: 'img-1059', imageUrl: '/photos/IMG_1059.jpeg' },
-  { id: 'img-1388', imageUrl: '/photos/IMG_1388.jpeg' },
-  { id: 'img-1549', imageUrl: '/photos/IMG_1549.jpeg' },
-  { id: 'img-1598', imageUrl: '/photos/IMG_1598.jpeg' },
-  { id: 'img-4941', imageUrl: '/photos/IMG_4941.jpeg' },
-  { id: 'img-5427', imageUrl: '/photos/IMG_5427.jpeg' },
-  { id: 'img-5523', imageUrl: '/photos/IMG_5523.jpeg' },
-  { id: 'img-6965', imageUrl: '/photos/IMG_6965.jpeg' },
-  { id: 'img-7589', imageUrl: '/photos/IMG_7589.jpeg' },
-  { id: 'img-8513', imageUrl: '/photos/IMG_8513.jpeg' },
-  { id: 'img-9437', imageUrl: '/photos/IMG_9437.jpeg' },
+  { id: 'img-0068', imageUrl: '/photos-web/IMG_0068.webp' },
+  { id: 'img-0266', imageUrl: '/photos-web/IMG_0266.webp' },
+  { id: 'img-0414', imageUrl: '/photos-web/IMG_0414.webp' },
+  { id: 'img-1059', imageUrl: '/photos-web/IMG_1059.webp' },
+  { id: 'img-1388', imageUrl: '/photos-web/IMG_1388.webp' },
+  { id: 'img-1549', imageUrl: '/photos-web/IMG_1549.webp' },
+  { id: 'img-1598', imageUrl: '/photos-web/IMG_1598.webp' },
+  { id: 'img-4941', imageUrl: '/photos-web/IMG_4941.webp' },
+  { id: 'img-5427', imageUrl: '/photos-web/IMG_5427.webp' },
+  { id: 'img-5523', imageUrl: '/photos-web/IMG_5523.webp' },
+  { id: 'img-6965', imageUrl: '/photos-web/IMG_6965.webp' },
+  { id: 'img-7589', imageUrl: '/photos-web/IMG_7589.webp' },
+  { id: 'img-8513', imageUrl: '/photos-web/IMG_8513.webp' },
+  { id: 'img-9437', imageUrl: '/photos-web/IMG_9437.webp' },
 ];
 
 /**
