@@ -98,18 +98,19 @@ export function GrandPrizeStage({
         style={{
           fontSize: 'clamp(1.45rem, 4vw, 1.9rem)',
           fontWeight: 900,
-          color: '#991B1B',
+          color: '#FEF08A',
           textAlign: 'center',
+          textShadow: '0 2px 12px rgba(250, 204, 21, 0.35)',
         }}
       >
-        {wonPrize ? '🎉 恭喜晒！中大獎呀！！ 🎉' : '🧧 新年禮物幸運大轉盤'}
+        {wonPrize ? '🎉 恭喜晒！中大獎呀！！ 🎉' : '🎆 新年禮物幸運大轉盤'}
       </h2>
 
       {!wonPrize && (
         <p
           style={{
             textAlign: 'center',
-            color: '#6B5353',
+            color: '#CBD5E1',
             fontSize: '0.94rem',
             lineHeight: 1.55,
           }}
@@ -124,7 +125,7 @@ export function GrandPrizeStage({
         slices={GRAND_PRIZE_SLICES}
         rotation={rotation}
         transitionDurationMs={durationMs}
-        centerEmoji="福"
+        centerEmoji="✨"
       />
 
       {/* Prize legend */}
@@ -187,7 +188,7 @@ export function GrandPrizeStage({
           </p>
 
           <div className="voucher-meta">
-            <span className="voucher-chip">🧧 新年快樂！</span>
+            <span className="voucher-chip">🥂 Happy New Year！</span>
             <span className="voucher-chip">📸 截圖即刻搵男朋友兌換！</span>
           </div>
 

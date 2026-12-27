@@ -50,14 +50,14 @@ export function PenaltyStage({ onPenaltyDone }: PenaltyStageProps) {
         style={{
           fontSize: '1.6rem',
           fontWeight: 900,
-          color: '#581C87',
+          color: '#F5D0FE',
           textAlign: 'center',
         }}
       >
         😈 懲罰兌換券轉盤
       </h2>
 
-      <p style={{ textAlign: 'center', color: '#4B5563', fontSize: '0.95rem' }}>
+      <p style={{ textAlign: 'center', color: '#CBD5E1', fontSize: '0.95rem' }}>
         抽中邊張，男朋友將來就可以隨時攞出嚟兌換一次！抽完呢次就即刻解鎖新年大獎！
       </p>
 
@@ -65,7 +65,7 @@ export function PenaltyStage({ onPenaltyDone }: PenaltyStageProps) {
         slices={PENALTY_SLICES}
         rotation={rotation}
         transitionDurationMs={spinning ? 4200 : 0}
-        centerEmoji="罰"
+        centerEmoji="⚡"
       />
 
       {!wonPenalty ? (

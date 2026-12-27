@@ -98,7 +98,7 @@ export function QuizStage({ onComplete }: QuizStageProps) {
           style={{
             fontSize: '1.65rem',
             fontWeight: 900,
-            color: perfect ? '#15803D' : '#991B1B',
+            color: perfect ? '#86EFAC' : '#FDA4AF',
             textAlign: 'center',
           }}
         >
@@ -109,7 +109,7 @@ export function QuizStage({ onComplete }: QuizStageProps) {
         <p
           style={{
             textAlign: 'center',
-            color: '#4B5563',
+            color: '#CBD5E1',
             lineHeight: 1.65,
             maxWidth: 460,
           }}
@@ -147,7 +147,7 @@ export function QuizStage({ onComplete }: QuizStageProps) {
           alignItems: 'center',
           fontSize: '0.9rem',
           fontWeight: 800,
-          color: '#991B1B',
+          color: '#FDE047',
         }}
       >
         <span>🧠 小問答比賽</span>
@@ -187,7 +187,7 @@ export function QuizStage({ onComplete }: QuizStageProps) {
         style={{
           fontSize: '1.28rem',
           fontWeight: 900,
-          color: '#2B1D1D',
+          color: '#F8FAFC',
           textAlign: 'center',
           lineHeight: 1.5,
           margin: '4px 0',

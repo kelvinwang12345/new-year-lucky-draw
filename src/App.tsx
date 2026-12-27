@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { WheelSlice } from './config/lotteryConfig';
+import { FireworksBackground } from './components/FireworksBackground';
 import { FunnyLanding } from './components/FunnyLanding';
 import { GrandPrizeStage } from './components/GrandPrizeStage';
 import { ErrorModal } from './components/ErrorModal';
@@ -40,18 +41,21 @@ export default function App() {
 
   return (
     <div className="festive-shell">
-      {/* Decorative floating New Year elements */}
-      <span className="floating-lantern lantern-1" aria-hidden="true">
-        🏮
+      {/* Live animated Western New Year fireworks sky */}
+      <FireworksBackground />
+
+      {/* Subtle floating sparkles / fireworks accents */}
+      <span className="floating-sparkle sparkle-1" aria-hidden="true">
+        🎆
       </span>
-      <span className="floating-lantern lantern-2" aria-hidden="true">
-        🧧
+      <span className="floating-sparkle sparkle-2" aria-hidden="true">
+        🥂
       </span>
-      <span className="floating-lantern lantern-3" aria-hidden="true">
+      <span className="floating-sparkle sparkle-3" aria-hidden="true">
         ✨
       </span>
-      <span className="floating-lantern lantern-4" aria-hidden="true">
-        🏮
+      <span className="floating-sparkle sparkle-4" aria-hidden="true">
+        🎇
       </span>
 
       <main className="app-container">

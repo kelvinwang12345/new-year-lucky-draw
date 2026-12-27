@@ -6,99 +6,83 @@ interface FunnyLandingProps {
   onStart: () => void;
 }
 
-interface RandomizedPhoto extends FunnyPhoto {
+interface RingPhoto extends FunnyPhoto {
+  leftPercent: number;
+  topPercent: number;
   tiltDeg: number;
-  offsetY: number;
-  scale: number;
 }
 
-function shuffleWithRandomLayout(photos: FunnyPhoto[]): RandomizedPhoto[] {
-  const copy = [...photos];
-  for (let i = copy.length - 1; i > 0; i--) {
+function buildCircularPhotos(photos: FunnyPhoto[]): RingPhoto[] {
+  const shuffled = [...photos];
+  for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return copy.map((photo) => ({
-    ...photo,
-    tiltDeg: Math.round((Math.random() * 12 - 6) * 10) / 10, // -6deg to +6deg (clean on mobile too)
-    offsetY: Math.round(Math.random() * 10 - 5), // -5px to +5px
-    scale: Math.round((0.97 + Math.random() * 0.06) * 100) / 100, // 0.97 to 1.03
-  }));
-}
 
-function CollageCard({ photo }: { photo: RandomizedPhoto }) {
-  return (
-    <div
-      className="collage-polaroid"
-      style={{
-        transform: `translateY(${photo.offsetY}px) rotate(${photo.tiltDeg}deg) scale(${photo.scale})`,
-      }}
-    >
-      <div className="collage-photo-wrap">
-        <img src={photo.imageUrl} alt="" loading="eager" decoding="async" />
-      </div>
-    </div>
-  );
+  const total = shuffled.length;
+  const radiusPercent = 41.5;
+
+  return shuffled.map((photo, index) => {
+    const angleDeg = (index / total) * 360 - 90; // start at 12 o'clock
+    const rad = (angleDeg * Math.PI) / 180;
+    const leftPercent = 50 + radiusPercent * Math.cos(rad);
+    const topPercent = 50 + radiusPercent * Math.sin(rad);
+    // Subtle playful tilt tangent-ish around the ring
+    const tiltDeg = Math.round((Math.random() * 14 - 7) * 10) / 10;
+
+    return {
+      ...photo,
+      leftPercent,
+      topPercent,
+      tiltDeg,
+    };
+  });
 }
 
 export function FunnyLanding({ onStart }: FunnyLandingProps) {
-  const randomizedPhotos = useMemo(
-    () => shuffleWithRandomLayout(FUNNY_PHOTOS),
-    []
-  );
-
-  // 6 photos above the button (2 neat rows of 3 on mobile!) + 8 photos below
-  const topPhotos = randomizedPhotos.slice(0, 6);
-  const bottomPhotos = randomizedPhotos.slice(6);
+  const ringPhotos = useMemo(() => buildCircularPhotos(FUNNY_PHOTOS), []);
 
   return (
     <div className="landing-stage">
       <div style={{ textAlign: 'center', marginBottom: 4 }}>
         <div className="top-pill">
           <Sparkles size={16} />
-          <span>新年限定・女朋友專屬</span>
+          <span>2027 Happy New Year・女朋友專屬</span>
         </div>
-        <h1 className="hero-title">🧧 新年禮物大抽獎 🧧</h1>
+        <h1 className="hero-title">🎆 新年禮物大抽獎 🎇</h1>
         <p className="hero-subtitle">
-          你最鍾意嘅抽獎活動嚟啦！快啲撳中間個掣，迎接今年份新年禮物！
+          煙花倒數準備好未？快啲撳正中間個掣，抽出你今年份新年禮物！🥂✨
         </p>
       </div>
 
-      {/* Top randomized collage */}
-      <div className="collage-grid">
-        {topPhotos.map((photo) => (
-          <CollageCard key={photo.id} photo={photo} />
+      {/* Circular Ring of all 14 photos surrounding the central draw button */}
+      <div className="photo-ring-stage">
+        <div className="photo-ring-glow" aria-hidden="true" />
+
+        {ringPhotos.map((photo) => (
+          <div
+            key={photo.id}
+            className="ring-polaroid"
+            style={{
+              left: `${photo.leftPercent.toFixed(2)}%`,
+              top: `${photo.topPercent.toFixed(2)}%`,
+              transform: `translate(-50%, -50%) rotate(${photo.tiltDeg}deg)`,
+            }}
+          >
+            <div className="ring-photo-wrap">
+              <img src={photo.imageUrl} alt="" loading="eager" decoding="async" />
+            </div>
+          </div>
         ))}
-      </div>
 
-      {/* Animated pointers + Center giant lucky draw button */}
-      <div className="center-cta-wrap">
-        <div className="cta-pointer-row" aria-hidden="true">
-          <span className="cta-pointer-bounce">↘️</span>
-          <span className="cta-pointer-bounce">👇</span>
-          <span className="cta-pointer-bounce">👇</span>
-          <span className="cta-pointer-bounce">↙️</span>
+        {/* Center Draw Button surrounded by the 14 photos */}
+        <div className="ring-center-cta">
+          <button type="button" className="mega-draw-btn" onClick={onStart}>
+            <span className="mega-draw-emoji">🎁</span>
+            <span className="mega-draw-text">立即抽大獎</span>
+            <span className="mega-draw-sub">✨ 按此開始 ✨</span>
+          </button>
         </div>
-
-        <button type="button" className="mega-draw-btn" onClick={onStart}>
-          <span>🎁</span>
-          <span>立即入去抽大獎！</span>
-          <span>✨</span>
-        </button>
-
-        <div className="cta-pointer-row cta-pointer-row-up" aria-hidden="true">
-          <span className="cta-pointer-bounce-up">↗️</span>
-          <span className="cta-pointer-bounce-up">👆</span>
-          <span className="cta-pointer-bounce-up">👆</span>
-          <span className="cta-pointer-bounce-up">↖️</span>
-        </div>
-      </div>
-
-      {/* Bottom randomized collage */}
-      <div className="collage-grid">
-        {bottomPhotos.map((photo) => (
-          <CollageCard key={photo.id} photo={photo} />
-        ))}
       </div>
     </div>
   );
