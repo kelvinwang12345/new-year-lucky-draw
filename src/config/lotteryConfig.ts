@@ -1,17 +1,7 @@
 export interface FunnyPhoto {
   id: string;
-  /** 放入 public/photos/ 嘅相片路徑，例如 '/photos/photo1.jpg'；留空或找不到檔案時會顯示可愛預設搞笑圖 */
-  imageUrl?: string;
-  /** 相片底下嘅搞笑對白 */
-  caption: string;
-  /** 預設佔位圖嘅表情 */
-  fallbackEmoji: string;
-  /** 預設佔位圖嘅背景色 */
-  fallbackBg: string;
-  /** 相框輕微傾斜角度 */
-  tiltDeg: number;
-  /** 指向抽獎掣嘅箭咀方向 */
-  pointerDirection: 'down-right' | 'down' | 'down-left' | 'up-right' | 'up' | 'up-left';
+  /** 放入 public/photos/ 嘅相片路徑 */
+  imageUrl: string;
 }
 
 export interface QuizQuestion {
@@ -45,97 +35,58 @@ export interface WheelSlice {
   badge?: string;
 }
 
+/** 每條問答題嘅限時（秒） */
+export const QUIZ_TIME_LIMIT_SECONDS = 15;
+
 /**
- * 1. 首頁搞笑相片設定
- * 將女朋友嘅搞笑相放入 public/photos/（例如 photo1.jpg ~ photo6.jpg），
- * 就會自動取代預設搞笑插圖！
+ * 1. 首頁搞笑相片清單（全部 14 張，進入網頁時會隨機排版顯示，無 Caption）
  */
 export const FUNNY_PHOTOS: FunnyPhoto[] = [
-  {
-    id: 'p1',
-    imageUrl: '/photos/photo1.jpg',
-    caption: '快啲撳下面個掣啦！',
-    fallbackEmoji: '🤪',
-    fallbackBg: '#FFE4E6',
-    tiltDeg: -6,
-    pointerDirection: 'down-right',
-  },
-  {
-    id: 'p2',
-    imageUrl: '/photos/photo2.jpg',
-    caption: '大獎喺正下面等緊你！',
-    fallbackEmoji: '🤩',
-    fallbackBg: '#FEF3C7',
-    tiltDeg: 2,
-    pointerDirection: 'down',
-  },
-  {
-    id: 'p3',
-    imageUrl: '/photos/photo3.jpg',
-    caption: '唔撳就真係走寶喇～',
-    fallbackEmoji: '😜',
-    fallbackBg: '#E0E7FF',
-    tiltDeg: 5,
-    pointerDirection: 'down-left',
-  },
-  {
-    id: 'p4',
-    imageUrl: '/photos/photo4.jpg',
-    caption: '信我，一定抽到大獎！',
-    fallbackEmoji: '🥳',
-    fallbackBg: '#DCFCE7',
-    tiltDeg: 4,
-    pointerDirection: 'up-right',
-  },
-  {
-    id: 'p5',
-    imageUrl: '/photos/photo5.jpg',
-    caption: '仲睇？快啲撳掣抽獎！',
-    fallbackEmoji: '😏',
-    fallbackBg: '#FCE7F3',
-    tiltDeg: -3,
-    pointerDirection: 'up',
-  },
-  {
-    id: 'p6',
-    imageUrl: '/photos/photo6.jpg',
-    caption: '新年好運爆發啦！！',
-    fallbackEmoji: '🥰',
-    fallbackBg: '#FFEDD5',
-    tiltDeg: -5,
-    pointerDirection: 'up-left',
-  },
+  { id: 'img-0068', imageUrl: '/photos/IMG_0068.jpeg' },
+  { id: 'img-0266', imageUrl: '/photos/IMG_0266.jpeg' },
+  { id: 'img-0414', imageUrl: '/photos/IMG_0414.jpeg' },
+  { id: 'img-1059', imageUrl: '/photos/IMG_1059.jpeg' },
+  { id: 'img-1388', imageUrl: '/photos/IMG_1388.jpeg' },
+  { id: 'img-1549', imageUrl: '/photos/IMG_1549.jpeg' },
+  { id: 'img-1598', imageUrl: '/photos/IMG_1598.jpeg' },
+  { id: 'img-4941', imageUrl: '/photos/IMG_4941.jpeg' },
+  { id: 'img-5427', imageUrl: '/photos/IMG_5427.jpeg' },
+  { id: 'img-5523', imageUrl: '/photos/IMG_5523.jpeg' },
+  { id: 'img-6965', imageUrl: '/photos/IMG_6965.jpeg' },
+  { id: 'img-7589', imageUrl: '/photos/IMG_7589.jpeg' },
+  { id: 'img-8513', imageUrl: '/photos/IMG_8513.jpeg' },
+  { id: 'img-9437', imageUrl: '/photos/IMG_9437.jpeg' },
 ];
 
 /**
- * 2. 小問答比賽題庫（目前為示範題目，之後可以隨時喺呢度改題目同答案！）
+ * 2. 小問答比賽題庫（每題限時 15 秒，超時未答自動當錯並跳去下一題）
  * 規則：只要答錯任何 1 題，完成問答後就會進入「小懲罰兌換券」抽獎（只抽一次）；
  *       全部答啱就可以免懲罰直接抽新年大獎！
  */
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q1',
-    question: '【示範題 1】以下邊一樣係男朋友覺得你最可愛嘅時刻？',
-    options: ['食嘢食到塊面鼓起晒嗰陣', '賴床唔肯起身嗰陣', '抽獎抽到好興奮嗰陣', '以上全部都係！'],
-    correctIndex: 3,
-    rightFeedback: '梗係以上全部都係啦！滿分答案～ 💖',
-    wrongFeedback: '喂呀！點會得一樣呀，明明係全部都可愛！😈',
+    question: '你寶寶去歐洲 trip 最喜歡嘅城市係邊一個？',
+    options: ['巴黎', '佛羅倫薩', '羅馬', 'Strasburg'],
+    correctIndex: 1,
+    rightFeedback: '答啱咗！就係佛羅倫薩！好記性～ 💖',
+    wrongFeedback: '錯咗呀！正確答案係 B. 佛羅倫薩！😈',
   },
   {
     id: 'q2',
-    question: '【示範題 2】如果男朋友話「好肚餓」，你最應該點做？',
-    options: ['叫佢自己飲水', '即刻同佢一齊搵好嘢食', '笑佢然後自己食零食', '扮聽唔到'],
-    correctIndex: 1,
-    rightFeedback: '乖女！識得同男朋友一齊搵好嘢食～ 🍜',
-    wrongFeedback: '哼！竟然咁對男朋友，記低先！😤',
+    question: '你今年生日收到嘅禮物係乜嘢？',
+    options: ['頸鏈', '包包', '銀包', '外套'],
+    correctIndex: 2,
+    rightFeedback: '無錯！係靚靚銀包！滿分記憶力～ 👛✨',
+    wrongFeedback: '喂呀！今年生日禮物都唔記得？係 C. 銀包呀！😤',
   },
   {
     id: 'q3',
-    question: '【示範題 3】今次新年大抽獎，你覺得邊個最錫你？',
-    options: ['隔籬鄰舍', '整呢個網頁俾你玩嘅男朋友', '街邊隻貓', '財神爺'],
+    question: '你高啲定係王子俞高啲？',
+    options: ['你高啲', '王子俞高啲', '一樣高'],
     correctIndex: 1,
-    rightFeedback: '算你識貨！男朋友錫晒你！🧧✨',
-    wrongFeedback: '竟然唔揀男朋友？！等陣準備抽懲罰啦你！🤣',
+    rightFeedback: '算你誠實！梗係王子俞高啲啦哈哈哈哈！🤣',
+    wrongFeedback: '喂！唔好呃自己啦！明明係 B. 王子俞高啲！😈',
   },
 ];
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { Sparkles } from 'lucide-react';
 import { FUNNY_PHOTOS, type FunnyPhoto } from '../config/lotteryConfig';
 
@@ -6,57 +6,50 @@ interface FunnyLandingProps {
   onStart: () => void;
 }
 
-const POINTER_ICON: Record<FunnyPhoto['pointerDirection'], string> = {
-  'down-right': '↘️',
-  down: '👇',
-  'down-left': '↙️',
-  'up-right': '↗️',
-  up: '👆',
-  'up-left': '↖️',
-};
+interface RandomizedPhoto extends FunnyPhoto {
+  tiltDeg: number;
+  offsetY: number;
+  scale: number;
+}
 
-function PolaroidCard({ photo, index }: { photo: FunnyPhoto; index: number }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const showImage = Boolean(photo.imageUrl) && !imgFailed;
+function shuffleWithRandomLayout(photos: FunnyPhoto[]): RandomizedPhoto[] {
+  const copy = [...photos];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.map((photo) => ({
+    ...photo,
+    tiltDeg: Math.round((Math.random() * 12 - 6) * 10) / 10, // -6deg to +6deg (clean on mobile too)
+    offsetY: Math.round(Math.random() * 10 - 5), // -5px to +5px
+    scale: Math.round((0.97 + Math.random() * 0.06) * 100) / 100, // 0.97 to 1.03
+  }));
+}
 
+function CollageCard({ photo }: { photo: RandomizedPhoto }) {
   return (
     <div
-      className="polaroid-card"
-      style={{ transform: `rotate(${photo.tiltDeg}deg)` }}
+      className="collage-polaroid"
+      style={{
+        transform: `translateY(${photo.offsetY}px) rotate(${photo.tiltDeg}deg) scale(${photo.scale})`,
+      }}
     >
-      <span
-        className={`pointer-badge pointer-${photo.pointerDirection}`}
-        aria-hidden="true"
-      >
-        {POINTER_ICON[photo.pointerDirection]}
-      </span>
-      <div
-        className="polaroid-photo-wrap"
-        style={{ background: photo.fallbackBg }}
-      >
-        {showImage ? (
-          <img
-            src={photo.imageUrl}
-            alt={photo.caption}
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <div className="polaroid-fallback">
-            <span className="polaroid-fallback-emoji" role="img" aria-label="funny">
-              {photo.fallbackEmoji}
-            </span>
-            <span className="polaroid-fallback-tag">搞笑相 #{index + 1}</span>
-          </div>
-        )}
+      <div className="collage-photo-wrap">
+        <img src={photo.imageUrl} alt="" loading="eager" decoding="async" />
       </div>
-      <p className="polaroid-caption">{photo.caption}</p>
     </div>
   );
 }
 
 export function FunnyLanding({ onStart }: FunnyLandingProps) {
-  const topPhotos = FUNNY_PHOTOS.slice(0, 3);
-  const bottomPhotos = FUNNY_PHOTOS.slice(3, 6);
+  const randomizedPhotos = useMemo(
+    () => shuffleWithRandomLayout(FUNNY_PHOTOS),
+    []
+  );
+
+  // 6 photos above the button (2 neat rows of 3 on mobile!) + 8 photos below
+  const topPhotos = randomizedPhotos.slice(0, 6);
+  const bottomPhotos = randomizedPhotos.slice(6);
 
   return (
     <div className="landing-stage">
@@ -67,30 +60,44 @@ export function FunnyLanding({ onStart }: FunnyLandingProps) {
         </div>
         <h1 className="hero-title">🧧 新年禮物大抽獎 🧧</h1>
         <p className="hero-subtitle">
-          你最鍾意嘅抽獎活動嚟啦！周圍啲「自己」都指住中間個掣叫你快啲撳，準備好迎接今年份新年禮物未？
+          你最鍾意嘅抽獎活動嚟啦！快啲撳中間個掣，迎接今年份新年禮物！
         </p>
       </div>
 
-      {/* Top row of funny photos pointing DOWN toward the draw button */}
-      <div className="photo-row">
-        {topPhotos.map((photo, idx) => (
-          <PolaroidCard key={photo.id} photo={photo} index={idx} />
+      {/* Top randomized collage */}
+      <div className="collage-grid">
+        {topPhotos.map((photo) => (
+          <CollageCard key={photo.id} photo={photo} />
         ))}
       </div>
 
-      {/* Center giant lucky draw button */}
+      {/* Animated pointers + Center giant lucky draw button */}
       <div className="center-cta-wrap">
+        <div className="cta-pointer-row" aria-hidden="true">
+          <span className="cta-pointer-bounce">↘️</span>
+          <span className="cta-pointer-bounce">👇</span>
+          <span className="cta-pointer-bounce">👇</span>
+          <span className="cta-pointer-bounce">↙️</span>
+        </div>
+
         <button type="button" className="mega-draw-btn" onClick={onStart}>
           <span>🎁</span>
           <span>立即入去抽大獎！</span>
           <span>✨</span>
         </button>
+
+        <div className="cta-pointer-row cta-pointer-row-up" aria-hidden="true">
+          <span className="cta-pointer-bounce-up">↗️</span>
+          <span className="cta-pointer-bounce-up">👆</span>
+          <span className="cta-pointer-bounce-up">👆</span>
+          <span className="cta-pointer-bounce-up">↖️</span>
+        </div>
       </div>
 
-      {/* Bottom row of funny photos pointing UP toward the draw button */}
-      <div className="photo-row">
-        {bottomPhotos.map((photo, idx) => (
-          <PolaroidCard key={photo.id} photo={photo} index={idx + 3} />
+      {/* Bottom randomized collage */}
+      <div className="collage-grid">
+        {bottomPhotos.map((photo) => (
+          <CollageCard key={photo.id} photo={photo} />
         ))}
       </div>
     </div>

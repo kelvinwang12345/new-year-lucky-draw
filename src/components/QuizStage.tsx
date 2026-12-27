@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
-import { QUIZ_QUESTIONS } from '../config/lotteryConfig';
+import { CheckCircle2, XCircle, ArrowRight, Timer } from 'lucide-react';
+import {
+  QUIZ_QUESTIONS,
+  QUIZ_TIME_LIMIT_SECONDS,
+} from '../config/lotteryConfig';
 
 interface QuizStageProps {
   onComplete: (wrongCount: number) => void;
@@ -12,13 +15,51 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 export function QuizStage({ onComplete }: QuizStageProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(QUIZ_TIME_LIMIT_SECONDS);
   const [wrongCount, setWrongCount] = useState(0);
   const [finished, setFinished] = useState(false);
 
   const currentQuestion = QUIZ_QUESTIONS[currentIndex];
   const total = QUIZ_QUESTIONS.length;
-  const isAnswered = selectedIndex !== null;
-  const isCorrect = selectedIndex === currentQuestion?.correctIndex;
+  const isAnswered = selectedIndex !== null || timedOut;
+  const isCorrect =
+    selectedIndex !== null && selectedIndex === currentQuestion?.correctIndex;
+
+  // Countdown timer: 15s per question
+  useEffect(() => {
+    if (finished || isAnswered) return;
+
+    if (timeLeft <= 0) {
+      setTimedOut(true);
+      setWrongCount((prev) => prev + 1);
+      return;
+    }
+
+    const timerId = window.setTimeout(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => window.clearTimeout(timerId);
+  }, [timeLeft, finished, isAnswered]);
+
+  // Auto-advance to next question when time runs out
+  useEffect(() => {
+    if (!timedOut || finished) return;
+
+    const advanceId = window.setTimeout(() => {
+      if (currentIndex + 1 < total) {
+        setCurrentIndex((prev) => prev + 1);
+        setSelectedIndex(null);
+        setTimedOut(false);
+        setTimeLeft(QUIZ_TIME_LIMIT_SECONDS);
+      } else {
+        setFinished(true);
+      }
+    }, 1300);
+
+    return () => window.clearTimeout(advanceId);
+  }, [timedOut, finished, currentIndex, total]);
 
   const handleSelectOption = (optionIndex: number) => {
     if (isAnswered) return;
@@ -39,6 +80,8 @@ export function QuizStage({ onComplete }: QuizStageProps) {
     if (currentIndex + 1 < total) {
       setCurrentIndex((prev) => prev + 1);
       setSelectedIndex(null);
+      setTimedOut(false);
+      setTimeLeft(QUIZ_TIME_LIMIT_SECONDS);
     } else {
       setFinished(true);
     }
@@ -73,7 +116,7 @@ export function QuizStage({ onComplete }: QuizStageProps) {
         >
           {perfect
             ? '一題都冇錯！系統驗證極速通過，成功免除所有懲罰，立即進入真正嘅新年大獎抽獎！'
-            : '根據規定，只要有一題答錯，就要先抽一張「小懲罰兌換券」～放心，懲罰只抽一次，抽完即刻可以去抽新年大獎！'}
+            : '根據規定，只要有一題答錯（或者超時），就要先抽一張「小懲罰兌換券」～放心，懲罰只抽一次，抽完即刻可以去抽新年大獎！'}
         </p>
 
         <button
@@ -91,6 +134,8 @@ export function QuizStage({ onComplete }: QuizStageProps) {
   }
 
   const progressPercent = ((currentIndex + (isAnswered ? 1 : 0)) / total) * 100;
+  const timerPercent = (timeLeft / QUIZ_TIME_LIMIT_SECONDS) * 100;
+  const isUrgent = timeLeft <= 5 && !isAnswered;
 
   return (
     <div className="stage-card">
@@ -119,6 +164,25 @@ export function QuizStage({ onComplete }: QuizStageProps) {
         />
       </div>
 
+      {/* 15-second Countdown Timer */}
+      <div className={`quiz-timer-box ${isUrgent ? 'urgent' : ''}`}>
+        <div className="quiz-timer-header">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Timer size={18} />
+            <span>限時作答</span>
+          </span>
+          <span className="quiz-timer-seconds">
+            {timedOut ? '時間到！' : `${timeLeft} 秒`}
+          </span>
+        </div>
+        <div className="quiz-timer-track">
+          <div
+            className="quiz-timer-fill"
+            style={{ width: `${timerPercent}%` }}
+          />
+        </div>
+      </div>
+
       <h2
         style={{
           fontSize: '1.28rem',
@@ -126,7 +190,7 @@ export function QuizStage({ onComplete }: QuizStageProps) {
           color: '#2B1D1D',
           textAlign: 'center',
           lineHeight: 1.5,
-          margin: '6px 0',
+          margin: '4px 0',
         }}
       >
         {currentQuestion.question}
@@ -173,7 +237,24 @@ export function QuizStage({ onComplete }: QuizStageProps) {
         })}
       </div>
 
-      {isAnswered && (
+      {timedOut && (
+        <div
+          style={{
+            width: '100%',
+            padding: '14px 16px',
+            borderRadius: 16,
+            background: '#FEF2F2',
+            border: '2px solid #EF4444',
+            textAlign: 'center',
+          }}
+        >
+          <p style={{ fontWeight: 900, color: '#B91C1C', fontSize: '1rem' }}>
+            ⏰ 時間到！15 秒內未作答自動當錯，正跳去下一題...
+          </p>
+        </div>
+      )}
+
+      {selectedIndex !== null && !timedOut && (
         <div
           style={{
             width: '100%',
